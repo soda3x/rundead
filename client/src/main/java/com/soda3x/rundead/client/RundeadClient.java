@@ -1,5 +1,7 @@
 package com.soda3x.rundead.client;
 
+import com.soda3x.rundead.client.gui.GUIManager;
+
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -11,8 +13,8 @@ public class RundeadClient extends Application {
 
   @Override
   public void start(Stage stage) throws Exception {
-    stage.setTitle("Hello");
-    stage.show();
+    GUIManager.INSTANCE.setDarkMode();
+    GUIManager.INSTANCE.init(stage);
   }
 
 }

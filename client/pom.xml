@@ -6,7 +6,7 @@
 
   <groupId>com.soda3x</groupId>
   <artifactId>rundead-client</artifactId>
-  <version>1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <packaging>jar</packaging>
 
   <properties>
@@ -114,6 +114,16 @@
       <artifactId>atlantafx-base</artifactId>
       <version>2.1.0</version>
     </dependency>
+    <dependency>
+      <groupId>org.kordamp.ikonli</groupId>
+      <artifactId>ikonli-javafx</artifactId>
+      <version>12.3.1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.kordamp.ikonli</groupId>
+      <artifactId>ikonli-materialdesign2-pack</artifactId>
+      <version>12.3.1</version>
+    </dependency>
   </dependencies>
 
   <build>
@@ -142,7 +152,8 @@
                   <argument>${openjfx.home}/jmods;${java.home}/jmods</argument>
 
                   <argument>--add-modules</argument>
-                  <argument>javafx.fxml,javafx.controls,javafx.graphics,javafx.media,javafx.web,javafx.base</argument>
+                  <argument>
+                    javafx.fxml,javafx.controls,javafx.graphics,javafx.media,javafx.web,javafx.base</argument>
 
                   <argument>--strip-debug</argument>
                   <argument>--no-header-files</argument>
@@ -189,7 +200,7 @@
                   <argument>${basedir}/src/main/resources/rundead.ico</argument> -->
 
                   <argument>--main-jar</argument>
-                  <argument>${project.build.finalName}-fat.jar</argument>
+                  <argument>${project.build.finalName}-jar-with-dependencies.jar</argument>
 
                   <argument>--dest</argument>
                   <argument>${project.build.directory}/deploy</argument>
@@ -214,7 +225,7 @@
     </pluginManagement>
 
     <plugins>
-       <plugin>
+      <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
         <version>3.3.0</version>
@@ -253,7 +264,7 @@
             </manifestEntries>
           </archive>
           <descriptorRefs>
-            <descriptorRef>fat</descriptorRef>
+            <descriptorRef>jar-with-dependencies</descriptorRef>
           </descriptorRefs>
         </configuration>
         <executions>
