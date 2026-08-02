@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.soda3x</groupId>
+  <artifactId>rundead-client</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <packaging>jar</packaging>
+
+  <properties>
+    <maven.compiler.source>25</maven.compiler.source>
+    <maven.compiler.target>25</maven.compiler.target>
+    <javafx.version>25.0.4</javafx.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Default package skip to true for development, the Windows OS will be detected
+        automatically and this will be set to false in the build -->
+    <package.skip>true</package.skip>
+    <!-- For packaging for Windows, do not change -->
+    <openjfx.home>${env.OPENJFX_HOME}</openjfx.home>
+    <java.home>${env.JAVA_HOME}</java.home>
+  </properties>
+
+  <profiles>
+    <profile>
+      <id>windows</id>
+      <activation>
+        <os>
+          <family>Windows</family>
+        </os>
+      </activation>
+      <properties>
+        <package.skip>false</package.skip>
+      </properties>
+    </profile>
+  </profiles>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-jar-plugin</artifactId>
+      <version>3.3.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-compiler-plugin</artifactId>
+      <version>3.8.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-core</artifactId>
+      <version>2.24.3</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-api</artifactId>
+      <version>2.24.3</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-slf4j2-impl</artifactId>
+      <version>2.24.3</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>6.1.1</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-assembly-plugin</artifactId>
+      <version>3.7.1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-graphics</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-media</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-web</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-fxml</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>2.0.18</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.java-websocket</groupId>
+      <artifactId>Java-WebSocket</artifactId>
+      <version>1.6.0</version>
+    </dependency>
+    <dependency>
+      <groupId>io.github.mkpaz</groupId>
+      <artifactId>atlantafx-base</artifactId>
+      <version>2.1.0</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>exec-maven-plugin</artifactId>
+          <version>3.5.0</version>
+          <executions>
+            <execution>
+              <id>create-image</id>
+              <phase>package</phase>
+              <goals>
+                <goal>exec</goal>
+              </goals>
+              <configuration>
+                <skip>${package.skip}</skip>
+                <executable>${java.home}/bin/jlink</executable>
+                <arguments>
+                  <argument>--output</argument>
+                  <argument>${project.build.directory}/jdk25+fx</argument>
+
+                  <argument>--module-path</argument>
+                  <argument>${openjfx.home}/jmods;${java.home}/jmods</argument>
+
+                  <argument>--add-modules</argument>
+                  <argument>javafx.fxml,javafx.controls,javafx.graphics,javafx.media,javafx.web,javafx.base</argument>
+
+                  <argument>--strip-debug</argument>
+                  <argument>--no-header-files</argument>
+                  <argument>--no-man-pages</argument>
+                </arguments>
+              </configuration>
+            </execution>
+            <execution>
+              <id>create-installer</id>
+              <phase>package</phase>
+              <goals>
+                <goal>exec</goal>
+              </goals>
+              <configuration>
+                <skip>${package.skip}</skip>
+                <executable>${java.home}/bin/jpackage</executable>
+                <arguments>
+                  <argument>--input</argument>
+                  <argument>${project.build.directory}</argument>
+
+                  <argument>--win-menu</argument>
+
+                  <argument>--win-shortcut</argument>
+
+                  <argument>--install-dir</argument>
+                  <argument>RUNDEAD</argument>
+
+                  <argument>--name</argument>
+                  <argument>RUNDEAD</argument>
+
+                  <argument>--app-version</argument>
+                  <argument>${project.version}</argument>
+
+                  <argument>--vendor</argument>
+                  <argument>soda3x</argument>
+
+                  <argument>--copyright</argument>
+                  <argument>Copyright soda3x, 2026</argument>
+
+                  <argument>--description</argument>
+                  <argument>RUNDEAD - Project Zomboid Server Tool</argument>
+
+                  <!-- <argument>\-\-icon</argument>
+                  <argument>${basedir}/src/main/resources/rundead.ico</argument> -->
+
+                  <argument>--main-jar</argument>
+                  <argument>${project.build.finalName}-fat.jar</argument>
+
+                  <argument>--dest</argument>
+                  <argument>${project.build.directory}/deploy</argument>
+
+                  <argument>--java-options</argument>
+                  <argument>-Dlog4j2.configurationFile=$APPDIR\config\log4j2.xml</argument>
+
+                  <argument>--java-options</argument>
+                  <argument>--enable-native-access=javafx.graphics,javafx.web</argument>
+
+                  <argument>--arguments</argument>
+                  <argument>--config $APPDIR\config\config.properties</argument>
+
+                  <argument>--runtime-image</argument>
+                  <argument>${project.build.directory}\jdk25+fx</argument>
+                </arguments>
+              </configuration>
+            </execution>
+          </executions>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+
+    <plugins>
+       <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <version>3.3.0</version>
+        <configuration>
+          <archive>
+            <manifestEntries>
+              <Implementation-Version>${project.version}</Implementation-Version>
+              <Specification-Version>${project.version}</Specification-Version>
+            </manifestEntries>
+          </archive>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.8.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-assembly-plugin</artifactId>
+        <version>3.7.1</version>
+        <configuration>
+          <archive>
+            <manifest>
+              <addClasspath>true</addClasspath>
+              <mainClass>com.soda3x.rundead.client.RundeadClient</mainClass>
+            </manifest>
+            <manifestEntries>
+              <Implementation-Version>${project.version}</Implementation-Version>
+              <Specification-Version>${project.version}</Specification-Version>
+            </manifestEntries>
+          </archive>
+          <descriptorRefs>
+            <descriptorRef>fat</descriptorRef>
+          </descriptorRefs>
+        </configuration>
+        <executions>
+          <execution>
+            <id>make-assembly</id>
+            <phase>package</phase>
+            <goals>
+              <goal>single</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>copy-file</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>src/main/resources</directory>
+                  <targetPath>config</targetPath>
+                  <includes>
+                    <include>config.properties</include>
+                    <include>log4j2.xml</include>
+                  </includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>3.1.0</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <copy file="${project.basedir}/src/main/scripts/rundead-client.bat"
+                  tofile="${project.build.directory}/rundead-client.bat" />
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+      </plugin>
+    </plugins>
+  </build>
+
+</project>

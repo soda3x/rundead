@@ -1,0 +1,5 @@
+{
+  "editor.indentSize": 2,
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.debug.settings.onBuildFailureProceed": true
+}
