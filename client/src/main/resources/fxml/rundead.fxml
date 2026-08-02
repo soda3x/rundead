@@ -38,7 +38,7 @@
           </Menu>
         </menus>
       </MenuBar>
-      <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" minHeight="-Infinity" prefHeight="25.0" prefWidth="200.0" spacing="5.0">
+      <HBox alignment="CENTER_LEFT" maxHeight="-Infinity" minHeight="-Infinity" prefHeight="25.0" prefWidth="200.0" spacing="10.0">
          <children>
             <Circle fx:id="m_appStatus" fill="#0fb914" radius="8.0" stroke="BLACK" strokeType="INSIDE" />
             <Label fx:id="m_appStatusLabel" text="Service is healthy" />
