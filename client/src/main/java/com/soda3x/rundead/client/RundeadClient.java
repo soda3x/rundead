@@ -16,5 +16,4 @@ public class RundeadClient extends Application {
     GUIManager.INSTANCE.setDarkMode();
     GUIManager.INSTANCE.init(stage);
   }
-
 }

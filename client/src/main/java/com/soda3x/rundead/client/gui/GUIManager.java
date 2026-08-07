@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import atlantafx.base.theme.PrimerDark;
 import atlantafx.base.theme.PrimerLight;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -49,15 +50,20 @@ public enum GUIManager {
     URL fxmlUrl = getClass().getResource("/fxml/rundead.fxml");
 
     // Load the view hierarchy
-    FXMLLoader loader = new FXMLLoader(fxmlUrl);
     Parent root = FXMLLoader.load(fxmlUrl);
-    m_guiController = loader.getController();
     stage.setScene(new Scene(root, DEFAULT_WIDTH, DEFAULT_HEIGHT));
     stage.show();
   }
 
-  public GUIController getController() {
-    return m_guiController;
+  public void setController(GUIController ctrlr) {
+    m_guiController = ctrlr;
+  }
+
+  public void appendLog(String text) {
+    Platform.runLater(() -> {
+      m_guiController.getConsole().appendText(text + "\n");
+      m_guiController.getConsole().setScrollTop(Double.MAX_VALUE);
+    });
   }
 
 }

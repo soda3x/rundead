@@ -1,26 +1,36 @@
 package com.soda3x.rundead.client.gui;
 
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
+
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.soda3x.rundead.client.process.ProcessManager;
+import com.soda3x.rundead.client.server.ServerController;
+
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.shape.Circle;
 
-public class GUIController {
+public class GUIController implements ChangeListener {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(GUIController.class);
 
-  @FXML
-  private Circle m_appStatus;
+  private boolean m_serverRunning;
+  private ServerController m_serverCtrlr;
 
   @FXML
-  private Label m_appStatusLabel;
+  private CheckBox m_autoRestart;
+
+  @FXML
+  private TextField m_autoRestartField;
 
   @FXML
   private TextField m_commandField;
@@ -33,6 +43,9 @@ public class GUIController {
 
   @FXML
   private Label m_currentPlayersLabel;
+
+  @FXML
+  private Button m_loadBtn;
 
   @FXML
   private Button m_qaBroadcastMsgBtn;
@@ -50,6 +63,15 @@ public class GUIController {
   private Button m_sendBtn;
 
   @FXML
+  private TextField m_serverPath;
+
+  @FXML
+  private Button m_startServerBtn;
+
+  @FXML
+  private FontIcon m_startServerBtnIcon;
+
+  @FXML
   private Label m_statusLabel;
 
   @FXML
@@ -59,7 +81,20 @@ public class GUIController {
   private FontIcon m_themeToggleIcon;
 
   @FXML
+  private Button m_updateServerBtn;
+
+  @FXML
+  private FontIcon m_updateServerBtnIcon;
+
+  @FXML
   private Label m_uptimeLabel;
+
+  @FXML
+  public void initialize() {
+    GUIManager.INSTANCE.setController(this);
+    ProcessManager.INSTANCE.addListener(this);
+    m_serverCtrlr = new ServerController();
+  }
 
   @FXML
   void onThemeSwitchPressed(ActionEvent event) {
@@ -100,6 +135,59 @@ public class GUIController {
   @FXML
   void onSendPressed(ActionEvent event) {
     LOGGER.debug("Send Pressed");
+  }
+
+  public TextArea getConsole() {
+    return m_consoleField;
+  }
+
+  private void toggleButtonStates(boolean state) {
+    m_updateServerBtn.setDisable(!state);
+      m_startServerBtn.setDisable(!state);
+  }
+
+  @FXML
+  void onUpdateServerPressed(ActionEvent event) {
+    LOGGER.debug("Start/Stop Server Pressed");
+    Platform.runLater(() -> {
+      toggleButtonStates(false);
+      m_serverCtrlr.setServerPath(m_serverPath.getText());
+      m_serverCtrlr.updateServer();
+    });
+  }
+
+  @FXML
+  void onStartServerPressed(ActionEvent event) {
+    LOGGER.debug("Start/Stop Server Pressed");
+    Platform.runLater(() -> {
+      if (m_serverRunning) {
+        m_startServerBtnIcon.setIconLiteral("mdi2p-play");
+        m_startServerBtn.setText("Start Server");
+      } else {
+        m_startServerBtnIcon.setIconLiteral("mdi2s-stop");
+        m_startServerBtn.setText("Stop Server");
+        m_serverCtrlr.setServerPath(m_serverPath.getText());
+        m_serverCtrlr.startServer();
+      }
+      m_serverRunning = !m_serverRunning;
+    });
+  }
+
+  @Override
+  public void stateChanged(ChangeEvent e) {
+    String[] event = ((String) e.getSource()).split(";");
+    String src = event[0];
+    String msg = event[1];
+    switch (src) {
+      case "installUpdatePZServer":
+        switch (msg) {
+          case "success":
+          case "error":
+            toggleButtonStates(true);
+            break;
+        }
+        break;
+    }
   }
 
 }
